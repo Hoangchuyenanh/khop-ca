@@ -14,6 +14,8 @@ Ca mẫu là dữ liệu mô phỏng. Ứng dụng đối chiếu hai tệp đã
 
 ## Chạy từ mã nguồn
 
+Better World quản lý mã nguồn trong kho GitHub riêng tư, với `main` là nhánh mặc định. Kho dành cho tài khoản đã được cấp quyền. Hội đồng chấm có thể dùng ZIP mã nguồn đi kèm hồ sơ. [Kho Khớp Ca](https://github.com/Hoangchuyenanh/khop-ca)
+
 Cần Python 3.13 trên Windows hoặc Linux x86-64, ổ đĩa đủ cho môi trường CPU và tệp trọng số, cùng kết nối tải thư viện và mô hình ở lần cài đặt đầu. Chạy lệnh tại thư mục dự án.
 
 ```powershell
