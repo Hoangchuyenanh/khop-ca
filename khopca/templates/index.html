@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f7f9">
+  <meta name="description" content="Đối soát đơn hàng và khoản thu theo ca. Xem gợi ý ghép từ lời nhắn, kiểm tra chứng từ và xuất CSV bàn giao.">
+  <title>Khớp Ca · Đối soát khoản thu</title>
+  <link rel="stylesheet" href="/static/main.css">
+  <script src="/static/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span>Khớp<span class="brand-accent"> Ca</span></span>
+      </div>
+      <div class="header-caption">Bàn đối soát</div>
+      <div class="header-status" id="header-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="header-status-label">Chưa mở ca</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <div class="notice notice-error" id="error" hidden>
+      <span class="icon icon-warning" aria-hidden="true"></span>
+      <span id="error-message" role="alert" tabindex="-1"></span>
+      <button class="button quiet small" type="button" id="retry" hidden>Thử lại</button>
+      <button class="icon-button" type="button" id="dismiss-error" aria-label="Đóng thông báo"><span class="icon icon-close" aria-hidden="true"></span></button>
+    </div>
+    <p class="visually-hidden" role="status" id="announcement"></p>
+
+    <div id="welcome">
+      <section class="hero" aria-labelledby="welcome-title">
+        <div class="hero-copy">
+          <div class="hero-mark" aria-hidden="true"><span class="icon icon-link"></span></div>
+          <h1 id="welcome-title">Đối soát khoản thu <em>gọn từng ca.</em></h1>
+          <p>Đưa bảng đơn và bảng thu vào cùng một ca. Xem gợi ý ghép từ lời nhắn, rồi xác nhận từng khoản.</p>
+          <div class="hero-actions">
+            <button class="button primary" id="start-sample" type="button" data-while-loading><span class="icon icon-play" aria-hidden="true"></span>Dùng ca mẫu</button>
+            <button class="button secondary" id="start-import" type="button" data-while-loading><span class="icon icon-upload" aria-hidden="true"></span>Nhập hai CSV</button>
+          </div>
+          <p class="hero-footnote"><span class="icon icon-lock" aria-hidden="true"></span>Dữ liệu ca tự xóa sau 30 phút không hoạt động.</p>
+        </div>
+
+        <figure class="preview">
+          <div class="preview-frame">
+            <figcaption class="preview-heading">
+              <span class="preview-icon" aria-hidden="true"><span class="icon icon-split"></span></span>
+              <span><strong>Xem trước ca mẫu</strong><small>Hai đơn cùng số tiền</small></span>
+              <span class="preview-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+            </figcaption>
+            <div class="preview-payment">
+              <div>
+                <span class="preview-label">Khoản thu</span>
+                <q>2 phan khong thit giao cong</q>
+              </div>
+              <strong>+120.000 <small>₫</small></strong>
+            </div>
+            <div class="preview-connector" aria-hidden="true"><span class="icon icon-chevron-down"></span></div>
+            <div class="preview-orders">
+              <div class="preview-order preview-order-first">
+                <div><strong>A17</strong><span class="icon icon-sparkle" aria-hidden="true"></span></div>
+                <p>Hai suất chay, giao cổng trường</p>
+                <small>120.000 ₫</small>
+              </div>
+              <div class="preview-order">
+                <div><strong>B41</strong></div>
+                <p>Hai suất cơm sườn, lấy tại quầy</p>
+                <small>120.000 ₫</small>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="preparation" aria-labelledby="prep-title">
+        <div>
+          <h2 id="prep-title">Chuẩn bị tệp CSV</h2>
+          <p>Tải hai tệp mẫu, sửa dữ liệu rồi nhập lại để thử một ca mới.</p>
+        </div>
+        <div class="file-grid">
+          <a class="file-card" href="/samples/orders.csv" download>
+            <span class="file-icon"><span class="icon icon-file" aria-hidden="true"></span></span>
+            <span><strong>Bảng đơn hàng</strong><small>Mã đơn, giờ tạo, số tiền, ghi chú</small></span>
+            <span class="file-download"><span class="icon icon-download" aria-hidden="true"></span><span class="visually-hidden">Tải tệp mẫu</span></span>
+          </a>
+          <a class="file-card" href="/samples/transactions.csv" download>
+            <span class="file-icon file-icon-teal"><span class="icon icon-file" aria-hidden="true"></span></span>
+            <span><strong>Bảng thu</strong><small>Mã dòng, giờ ghi sổ, chiều, số tiền, lời nhắn</small></span>
+            <span class="file-download"><span class="icon icon-download" aria-hidden="true"></span><span class="visually-hidden">Tải tệp mẫu</span></span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <div id="workspace" hidden>
+      <section class="workspace-heading" aria-labelledby="workspace-title">
+        <div>
+          <h1 id="workspace-title" tabindex="-1">Ca đối soát</h1>
+          <p id="workspace-caption"></p>
+        </div>
+        <div class="workspace-actions">
+          <button class="button secondary" id="change-data" type="button" data-while-loading><span class="icon icon-switch" aria-hidden="true"></span>Đổi dữ liệu</button>
+          <button class="button primary" id="export" type="button" data-while-loading><span class="icon icon-download" aria-hidden="true"></span>Xuất CSV</button>
+        </div>
+      </section>
+
+      <div class="notice notice-model" id="model-warning" hidden>
+        <span class="icon icon-warning" aria-hidden="true"></span>
+        <span>AI đang gián đoạn. Bạn vẫn có thể kiểm tra chứng từ và ghép thủ công.</span>
+      </div>
+
+      <dl class="stats" aria-label="Tóm tắt ca">
+        <div class="stat stat-all"><dt>Dòng bảng thu<span class="stat-icon"><span class="icon icon-receipt" aria-hidden="true"></span></span></dt><dd id="stat-total">0</dd><dd id="stat-total-note" class="stat-note"></dd></div>
+        <div class="stat stat-suggested"><dt>Có gợi ý<span class="stat-icon"><span class="icon icon-sparkle" aria-hidden="true"></span></span></dt><dd id="stat-suggested">0</dd><dd class="stat-note">Chờ xác nhận</dd></div>
+        <div class="stat stat-review"><dt>Cần kiểm tra<span class="stat-icon"><span class="icon icon-warning" aria-hidden="true"></span></span></dt><dd id="stat-review">0</dd><dd class="stat-note">Gồm các khoản để chờ</dd></div>
+        <div class="stat stat-confirmed"><dt>Đã ghép<span class="stat-icon"><span class="icon icon-check" aria-hidden="true"></span></span></dt><dd id="stat-confirmed">0</dd><dd class="stat-note" id="stat-confirmed-note">0 ₫</dd></div>
+      </dl>
+
+      <div class="work-grid">
+        <section class="queue panel" aria-labelledby="queue-title">
+          <div class="panel-heading">
+            <h2 id="queue-title">Dòng cần đối soát</h2>
+            <p id="queue-summary"></p>
+          </div>
+          <div class="filter-list" id="filters" role="group" aria-label="Lọc danh sách">
+            <button type="button" class="filter" data-filter="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="filter" data-filter="review" aria-pressed="false">Cần kiểm tra</button>
+            <button type="button" class="filter" data-filter="confirmed" aria-pressed="false">Đã ghép</button>
+            <button type="button" class="filter" data-filter="open" aria-pressed="false">Đơn còn mở <span id="open-count" class="filter-count"></span></button>
+          </div>
+          <div id="queue-content"></div>
+        </section>
+
+        <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
+          <div class="panel-heading">
+            <h2 id="evidence-title" tabindex="-1">Kiểm tra chứng từ</h2>
+            <p id="evidence-subtitle"></p>
+          </div>
+          <div id="evidence-content"></div>
+        </section>
+      </div>
+
+      <div class="workspace-foot">
+        <p><span class="icon icon-lock" aria-hidden="true"></span>Kết quả chỉ dựa trên dữ liệu đã nhập.</p>
+        <button class="button quiet small danger-text" id="delete-data" type="button" data-while-loading><span class="icon icon-trash" aria-hidden="true"></span>Xóa ca</button>
+      </div>
+    </div>
+
+    <noscript><p class="notice notice-error">Bật JavaScript để dùng Khớp Ca.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner"><span>Khớp Ca</span><span>Better World</span></div>
+  </footer>
+
+  <dialog class="dialog" id="data-dialog" aria-labelledby="data-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="data-title">Đổi dữ liệu</h2>
+        <p id="data-caption">Mở một ca mẫu hoặc nhập hai tệp CSV.</p>
+        <p id="data-progress" role="status" tabindex="-1" hidden>Đang xử lý dữ liệu ca…</p>
+      </div>
+      <button type="button" class="icon-button" data-close-dialog data-while-loading aria-label="Đóng"><span class="icon icon-close" aria-hidden="true"></span></button>
+    </div>
+    <div class="dialog-body" id="scenario-choices">
+      <div class="scenario-grid">
+        <div class="scenario-card">
+          <span class="stat-icon"><span class="icon icon-sparkle" aria-hidden="true"></span></span>
+          <p>Hai đơn cùng tiền, lời nhắn có thêm manh mối.</p>
+          <button type="button" class="button secondary small" data-sample="standard" data-while-loading>Có manh mối</button>
+        </div>
+        <div class="scenario-card">
+          <span class="stat-icon"><span class="icon icon-warning" aria-hidden="true"></span></span>
+          <p>Hai đơn cùng tiền, lời nhắn chỉ ghi “chuyen tien”.</p>
+          <button type="button" class="button secondary small" data-sample="ambiguous" data-while-loading>Lời nhắn chung chung</button>
+        </div>
+      </div>
+    </div>
+    <form class="dialog-body upload-form" id="upload-form">
+      <h3 id="upload-title">Nhập hai CSV</h3>
+      <p id="upload-help">Dùng giờ Việt Nam và số tiền nguyên VND. Mỗi tệp tối đa 100 dòng dữ liệu.</p>
+      <label class="upload-field">
+        <span>Bảng đơn hàng</span>
+        <input type="file" name="orders" accept=".csv,text/csv" aria-describedby="upload-help" data-while-loading required>
+      </label>
+      <label class="upload-field">
+        <span>Bảng thu</span>
+        <input type="file" name="transactions" accept=".csv,text/csv" aria-describedby="upload-help" data-while-loading required>
+      </label>
+      <div class="dialog-downloads">
+        <a href="/samples/orders.csv" download>Tải bảng đơn mẫu</a>
+        <a href="/samples/transactions.csv" download>Tải bảng thu mẫu</a>
+      </div>
+      <p class="dialog-error" id="upload-error" role="alert" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" data-close-dialog data-while-loading>Hủy</button>
+        <button type="submit" class="button primary" data-while-loading><span class="icon icon-upload" aria-hidden="true"></span>Nhập dữ liệu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <form method="dialog">
+      <div class="dialog-header">
+        <div>
+          <h2 id="confirm-title"></h2>
+          <p id="confirm-description"></p>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button secondary" value="cancel" autofocus>Hủy</button>
+        <button class="button primary" value="confirm" id="confirm-action"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
