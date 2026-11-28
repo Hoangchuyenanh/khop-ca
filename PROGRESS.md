@@ -81,3 +81,18 @@
 
 - Sau khi được duyệt, tạo kho riêng tư `Hoangchuyenanh/khop-ca` và đẩy commit nền `369debe` lên `main`. GitHub xác nhận kho riêng tư và SHA trên máy chủ trùng checkout. Nhánh hiện có `codex/khop-ca` theo dõi `origin/main` trong cùng thư mục dự án. [Kho Khớp Ca](https://github.com/Hoangchuyenanh/khop-ca)
 - Bước Railway đang chờ chủ tài khoản xác thực CLI. Chỉ triển khai nếu workspace đang ở Trial, tín dụng còn đủ đến hết ngày 11/12 và có thể chạy với chi phí thực trả 0 USD.
+
+## 28/11/2026 · Railway Trial và cấu hình sản xuất
+
+- Sau khi chủ tài khoản cấp quyền CLI, Railway API xác nhận Trial còn **30 ngày, 5 USD tín dụng, 0 USD đã dùng** và chưa gắn phương thức thanh toán.
+- Ước tính khoảng **4,76 USD tín dụng** tới 00:00 ngày 12/12 giờ Việt Nam nếu RAM dùng liên tục đủ 1 GB, CPU trung bình 0,02 vCPU, volume đủ 0,5 GB và lưu lượng ra 1 GB. Tải thực tế quyết định mức trừ tín dụng. [Đơn giá Railway](https://railway.com/pricing) · [Điều kiện Trial](https://docs.railway.com/pricing/free-plan)
+- Đã cấu hình một replica ở Singapore, giới hạn 1 vCPU và 1 GB RAM, tắt Serverless, thử lại tối đa 10 lần khi tiến trình lỗi và dùng `/readyz` để chờ E5 sẵn sàng. Volume 500 MB tại `/var/lib/khopca` đã báo `READY`.
+- Railway dựng Docker thành công từ 15 tệp cần thiết lấy từ commit `61af1df`. Khi dựng, công cụ tải đã kiểm SHA-256 snapshot E5. Dịch vụ dùng bản tải thủ công từ commit đã chọn. [Bảng điều khiển Railway](https://railway.com/project/f3cc24b0-2a44-4bf2-ad16-4c8200558ad3)
+
+## 28/11/2026 · HTTPS và lưu trữ trên Railway
+
+- URL công khai trả `HTTP 200` ở `/readyz`. Qua HTTPS, đã nhập hai CSV, xác nhận E5 gợi ý A17 cho T101, duyệt và đọc lại báo cáo 9 dòng. Cookie phiên có Secure, HttpOnly và SameSite=Lax. [Ứng dụng](https://khop-ca-production.up.railway.app) · [Trạng thái E5](https://khop-ca-production.up.railway.app/readyz)
+- Railway ghi nhận tiến trình mới hoàn thành khởi động lúc 12:22:46, giờ Việt Nam. Dùng lại phiên thử sau lần restart, đọc được cặp T101 → A17 và báo cáo 9 dòng rồi xóa phiên thử. Chạy lại bộ kiểm thử với Edge và URL HTTPS đạt **74 kiểm thử và 19 kiểm tra con**.
+- Đo qua HTTPS sau làm nóng, p95 **916,9 ms** cho 30 lượt 100 đơn và một khoản thu, **2.433,3 ms** cho 9 lượt gửi từ ba phiên đồng thời, **1.868,4 ms** qua ba lượt 100 đơn và 100 khoản. Railway ghi nhận mẫu RAM cao nhất khoảng 707 MB trong khoảng kiểm thử. Đây là giá trị lấy mẫu, chưa phải đỉnh tuyệt đối.
+- Lần kiểm cuối, deployment báo `SUCCESS`, một replica ở Singapore, Serverless tắt và volume vẫn gắn đúng. Đã kiểm DNS công khai, TLS 1.3 và chứng chỉ có hạn qua ngày 11/12. Railway API báo Trial còn 30 ngày, 5 USD tín dụng theo số dư hiển thị, hóa đơn 0 USD và chưa có phương thức thanh toán. Số dư có thể cập nhật trễ hơn số liệu sử dụng.
+- Bản chạy đã được chuẩn bị để giữ đến hết 11/12, tùy số dư thực tế. Giữ nguyên bản thủ công khi nộp và theo dõi mục Usage của Railway. Bài thi chưa được nộp.

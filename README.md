@@ -6,6 +6,8 @@ Sản phẩm dự thi chủ đề **Trợ lý AI**. Tình huống chính là hai
 
 ## Dùng thử
 
+Mở bản chạy dự thi bằng HTTPS, rồi làm theo ba bước sau. [Dùng thử Khớp Ca](https://khop-ca-production.up.railway.app)
+
 1. Chọn **Dùng ca mẫu**. Chọn khoản **T101**, xem gợi ý từ lời nhắn “2 phan khong thit giao cong” và đối chiếu với đơn **A17**.
 2. Bấm **Ghép với A17**, rồi **Xuất CSV**. Báo cáo gồm giao dịch đã xử lý, dòng còn chờ và đơn chưa ghép.
 3. Chọn **Đổi dữ liệu → Lời nhắn chung chung** để thấy cùng khoản thu được giữ lại cho người bán kiểm tra. Có thể tải hai CSV mẫu và sửa một dòng để kiểm tra thêm.
@@ -93,7 +95,17 @@ Mỗi phiên bỏ hai lượt làm nóng. Dòng đầu đạt mục tiêu nội 
 
 ### Bản chạy trực tuyến
 
-Môi trường dự thi dùng một tiến trình FastAPI với E5 CPU, ổ SQLite bền tại `/var/lib/khopca` và HTTPS. Dùng `/readyz` làm kiểm tra sẵn sàng. Bản chạy dự thi cần tiếp tục hoạt động đến hết ngày 11/12/2026, giờ Việt Nam. Chốt commit triển khai và tắt cơ chế tự triển khai theo Git trước khi nộp.
+Railway Trial chạy bản dựng từ commit `61af1df` tại Singapore, với một tiến trình FastAPI, E5 CPU và volume SQLite 500 MB tại `/var/lib/khopca`. Serverless đã tắt. Bản chạy được cập nhật bằng thao tác triển khai thủ công. Railway kiểm tra `/readyz` khi khởi động và thử lại tối đa 10 lần nếu tiến trình gặp lỗi. [Ứng dụng](https://khop-ca-production.up.railway.app) · [Trạng thái E5](https://khop-ca-production.up.railway.app/readyz)
+
+Ngày 28/11/2026, đã đọc lại cùng cặp T101 → A17 và báo cáo 9 dòng sau khi Railway khởi động một tiến trình mới. Bộ kiểm thử đạt **74 kiểm thử và 19 kiểm tra con** khi cấu hình Edge chạy qua URL HTTPS. Khi nộp bài, giữ nguyên bản chạy đến hết ngày **11/12/2026**, giờ Việt Nam. [Bảng điều khiển Railway](https://railway.com/project/f3cc24b0-2a44-4bf2-ad16-4c8200558ad3)
+
+| Tải qua HTTPS ở Singapore | Số yêu cầu đo | Trung vị | p95 |
+|---|---:|---:|---:|
+| 100 đơn và 1 khoản thu | 30 | 819,3 ms | **916,9 ms** |
+| 3 phiên đồng thời, mỗi phiên 100 đơn và 1 khoản thu | 9 | 1.536,1 ms | 2.433,3 ms |
+| 100 đơn và 100 khoản thu | 3 | 1.722,4 ms | 1.868,4 ms |
+
+Bỏ hai lượt làm nóng mỗi phiên. Trial bắt đầu với 5 USD tín dụng và 30 ngày. Ước tính dùng khoảng 4,76 USD tín dụng đến hết 11/12 với RAM 1 GB, CPU trung bình 0,02 vCPU, volume 0,5 GB và tối đa 1 GB lưu lượng ra. Railway báo hóa đơn 0 USD lúc kiểm tra sau triển khai. Theo dõi số dư trong Usage vì Railway có thể dừng dịch vụ khi hết tín dụng. [Chi phí tài nguyên](https://railway.com/pricing) · [Điều kiện Trial](https://docs.railway.com/pricing/free-plan)
 
 Nếu dùng Railway, gắn volume vào `/var/lib/khopca`, đặt `KHOPCA_SECURE_COOKIE=1` và tắt Serverless. Volume mới được Railway gắn với quyền root. Đặt `RAILWAY_RUN_UID=0` và dùng lệnh khởi động dưới đây để bàn giao thư mục cho người dùng `khopca` rồi hạ quyền trước khi chạy FastAPI. [Cách Railway gắn volume](https://docs.railway.com/volumes)
 
@@ -102,7 +114,7 @@ sh -ec 'install -d -m 0700 -o khopca -g khopca /var/lib/khopca
 exec setpriv --reuid=khopca --regid=khopca --init-groups -- uvicorn +  khopca.app:create_app --factory --host 0.0.0.0 --port "$PORT" --no-access-log'
 ```
 
-Sau khi triển khai, mở URL trong hai phiên trình duyệt độc lập. Nhập hai tệp mô phỏng, xác nhận một cặp, tải CSV, khởi động lại dịch vụ một lần rồi kiểm tra lại cặp đã lưu. Chạy bộ Edge với `KHOPCA_BROWSER_URL` trỏ đến URL HTTPS và đo độ trễ bằng `scripts/benchmark_http.py --base-url <URL HTTPS> --runs 30`.
+Để kiểm lại một bản trước khi phát hành, mở URL trong hai phiên trình duyệt độc lập. Nhập hai tệp mô phỏng, xác nhận một cặp, tải CSV, khởi động lại dịch vụ rồi kiểm tra cặp đã lưu. Chạy bộ Edge với `KHOPCA_BROWSER_URL` trỏ đến URL HTTPS và đo độ trễ bằng `scripts/benchmark_http.py --base-url <URL HTTPS> --runs 30`.
 
 Repo và ngữ cảnh Docker bỏ qua tệp môi trường, khóa, trọng số đã tải, SQLite cục bộ và CSV ngoài ba tệp demo được liệt kê. Đặt thông tin xác thực triển khai trong công cụ quản lý bí mật của nhà cung cấp. Để đổi dữ liệu demo, kiểm tra lại rằng dữ liệu là mô phỏng trước khi đưa vào Git.
 
