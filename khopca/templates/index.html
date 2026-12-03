@@ -44,7 +44,9 @@
             <button class="button primary" id="start-sample" type="button" data-while-loading><span class="icon icon-play" aria-hidden="true"></span>Dùng ca mẫu</button>
             <button class="button secondary" id="start-import" type="button" data-while-loading><span class="icon icon-upload" aria-hidden="true"></span>Nhập hai CSV</button>
           </div>
+          <div class="hero-progress" id="sample-progress" hidden>Đang mở ca mẫu…</div>
           <p class="hero-footnote"><span class="icon icon-lock" aria-hidden="true"></span>Dữ liệu ca tự xóa sau 30 phút không hoạt động.</p>
+          <a class="hero-guide-link" href="#quick-guide">Xem hướng dẫn 3 bước</a>
         </div>
 
         <figure class="preview">
@@ -78,6 +80,34 @@
         </figure>
       </section>
 
+      <details class="guide" id="quick-guide" open>
+        <summary>
+          <span class="guide-title">Hướng dẫn sử dụng nhanh</span>
+          <span class="guide-toggle"><span class="guide-when-open">Thu gọn</span><span class="guide-when-closed">Xem 3 bước</span><span class="icon icon-chevron-down" aria-hidden="true"></span></span>
+        </summary>
+        <ol class="guide-steps">
+          <li>
+            <h2>Bước 1 · Đưa dữ liệu vào ca</h2>
+            <p>Bấm <strong>Nhập hai CSV</strong>, chọn tệp cho <strong>Bảng đơn hàng</strong> và <strong>Bảng thu</strong> (giao dịch ngân hàng), rồi bấm <strong>Nhập dữ liệu</strong>. Muốn thử ngay, bấm <strong>Dùng ca mẫu</strong> (dữ liệu mô phỏng).</p>
+            <p class="guide-note">Cột đơn hàng: <code>order_id, created_at, amount_vnd, note</code>. Cột bảng thu: <code>transaction_id, booked_at, direction, amount_vnd, memo</code>. CSV UTF-8, mỗi tệp tối đa 100 dòng dữ liệu và 128 KB. Mốc giờ trong hai tệp cách nhau tối đa 24 giờ.</p>
+          </li>
+          <li>
+            <h2>Bước 2 · Hệ thống gợi ý cặp ghép</h2>
+            <p>Khoản tiền vào chỉ được so với đơn có số tiền đúng bằng.</p>
+            <ul class="guide-legend">
+              <li><span class="badge suggested by-id"><span class="icon icon-link" aria-hidden="true"></span>Khớp chính xác</span><span>Lời nhắn ghi đúng mã của một đơn cùng số tiền.</span></li>
+              <li><span class="badge suggested by-ai"><span class="icon icon-sparkle" aria-hidden="true"></span>Gợi ý AI</span><span>Lời nhắn không có mã, AI so nghĩa với ghi chú đơn.</span></li>
+              <li><span class="badge review"><span class="icon icon-warning" aria-hidden="true"></span>Cần kiểm tra</span><span>Cần duyệt tay vì chưa đủ chắc hoặc thông tin mâu thuẫn.</span></li>
+            </ul>
+          </li>
+          <li>
+            <h2>Bước 3 · Xác nhận tay rồi xuất báo cáo</h2>
+            <p>Mỗi cặp chỉ được ghi nhận khi bạn bấm <strong>Ghép với…</strong> trên đơn đúng, kể cả khi khớp chính xác. Nhiều đơn cùng số tiền: đối chiếu kỹ ghi chú. Còn phân vân thì bấm <strong>Để chờ</strong> và hỏi lại khách. Bấm nhầm thì <strong>Hoàn tác</strong>.</p>
+            <p class="guide-note">Bấm <strong>Xuất CSV</strong> để tải báo cáo trước khi ca hết hạn sau 30 phút không hoạt động.</p>
+          </li>
+        </ol>
+      </details>
+
       <section class="preparation" aria-labelledby="prep-title">
         <div>
           <h2 id="prep-title">Chuẩn bị tệp CSV</h2>
@@ -109,6 +139,11 @@
           <button class="button primary" id="export" type="button" data-while-loading><span class="icon icon-download" aria-hidden="true"></span>Xuất CSV</button>
         </div>
       </section>
+
+      <div class="notice notice-success" id="loaded-notice" hidden>
+        <span class="icon icon-check" aria-hidden="true"></span>
+        <span id="loaded-message"></span>
+      </div>
 
       <div class="notice notice-model" id="model-warning" hidden>
         <span class="icon icon-warning" aria-hidden="true"></span>
@@ -193,6 +228,7 @@
         <span>Bảng thu</span>
         <input type="file" name="transactions" accept=".csv,text/csv" aria-describedby="upload-help" data-while-loading required>
       </label>
+      <p class="upload-selection" id="upload-selection" aria-live="polite"></p>
       <div class="dialog-downloads">
         <a href="/samples/orders.csv" download>Tải bảng đơn mẫu</a>
         <a href="/samples/transactions.csv" download>Tải bảng thu mẫu</a>

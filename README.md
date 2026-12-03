@@ -111,7 +111,7 @@ Nếu dùng Railway, gắn volume vào `/var/lib/khopca`, đặt `KHOPCA_SECURE_
 
 ```sh
 sh -ec 'install -d -m 0700 -o khopca -g khopca /var/lib/khopca
-exec setpriv --reuid=khopca --regid=khopca --init-groups -- uvicorn +  khopca.app:create_app --factory --host 0.0.0.0 --port "$PORT" --no-access-log'
+exec setpriv --reuid=khopca --regid=khopca --init-groups -- uvicorn khopca.app:create_app --factory --host 0.0.0.0 --port "$PORT" --no-access-log'
 ```
 
 Để kiểm lại một bản trước khi phát hành, mở URL trong hai phiên trình duyệt độc lập. Nhập hai tệp mô phỏng, xác nhận một cặp, tải CSV, khởi động lại dịch vụ rồi kiểm tra cặp đã lưu. Chạy bộ Edge với `KHOPCA_BROWSER_URL` trỏ đến URL HTTPS và đo độ trễ bằng `scripts/benchmark_http.py --base-url <URL HTTPS> --runs 30`.
@@ -140,5 +140,6 @@ Repo và ngữ cảnh Docker bỏ qua tệp môi trường, khóa, trọng số 
 | [MoMo Tech Contest](https://techday.momo.vn/topic.html), [thể lệ](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf) | Tài liệu tham chiếu của BTC, truy cập qua các liên kết này khi dùng ZIP mã nguồn. |
 | `data/demo/` và `data/benchmark/` | Tình huống tiếng Việt do dự án tự soạn với hỗ trợ AI, dùng để minh họa và đánh giá. Không dùng sao kê hoặc thông tin cá nhân thật. |
 | OpenAI Codex và các skill Superpowers | Hỗ trợ lập kế hoạch, viết mã, soạn dữ liệu mô phỏng và kiểm thử. Các chỉ số công bố lấy từ lệnh thực thi. |
+| Claude Code (Anthropic) | Ngày 03/12/2026: hỗ trợ rà soát bàn giao, chỉnh giao diện, viết hướng dẫn nhanh trong ứng dụng, soạn hướng dẫn PDF một trang và chạy kiểm thử. |
 
 Phiên bản thư viện trực tiếp nằm trong `requirements.txt` và `requirements-dev.txt`. `requirements-linux.lock` ghim các gói dùng để dựng container. Giữ thông báo giấy phép của từng tài nguyên khi phân phối kèm.

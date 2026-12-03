@@ -21,11 +21,22 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 const statuses = {
   suggested: ["Có gợi ý", "sparkle"],
   review: ["Cần kiểm tra", "warning"],
-  unmatched: ["Chưa có đơn", null],
-  debit: ["Tiền ra", null],
+  unmatched: ["Chưa có đơn", "empty"],
+  debit: ["Tiền ra", "out"],
   confirmed: ["Đã ghép", "check"],
-  deferred: ["Để chờ", null],
+  deferred: ["Để chờ", "pause"],
   open: ["Còn mở", null],
+};
+
+// A "suggested" row is shown by how it was found. Both kinds still need confirmation.
+const suggestionKinds = {
+  exact_id: ["Khớp chính xác", "link", "by-id"],
+  ranked_match: ["Gợi ý AI", "sparkle", "by-ai"],
+};
+
+const importNextSteps = {
+  413: "Chọn tệp nhỏ hơn, tối đa 128 KB mỗi tệp, rồi bấm “Nhập dữ liệu”.",
+  422: "Sửa tệp theo thông báo, chọn lại rồi bấm “Nhập dữ liệu”.",
 };
 
 const reasons = {
@@ -63,6 +74,7 @@ let selectedId = null;
 let selectedOrderId = null;
 let filter = "all";
 let busy = false;
+let loadedDataset = null;
 
 function element(tag, className, value) {
   const item = document.createElement(tag);
@@ -120,11 +132,22 @@ function showError(message = "", retry = false) {
   if (message) alert.focus();
 }
 
-function showUploadError(message = "") {
+function showUploadError(message = "", nextStep = "") {
   const alert = byId("upload-error");
   alert.hidden = !message;
   alert.textContent = message;
+  if (nextStep) alert.append(" ", element("span", "dialog-next", nextStep));
   if (message) alert.focus();
+}
+
+function showSelection() {
+  const hasOrders = uploadForm.elements.orders.files.length > 0;
+  const hasTransactions = uploadForm.elements.transactions.files.length > 0;
+  let message = "";
+  if (hasOrders && hasTransactions) message = "Đã chọn đủ hai tệp. Bấm “Nhập dữ liệu” để tiếp tục.";
+  else if (hasOrders) message = "Đã chọn tệp đơn hàng. Còn thiếu tệp bảng thu.";
+  else if (hasTransactions) message = "Đã chọn tệp bảng thu. Còn thiếu tệp đơn hàng.";
+  byId("upload-selection").textContent = message;
 }
 
 async function request(path, options = {}) {
@@ -174,9 +197,10 @@ async function run(task, onError = (error) => showError(error.message)) {
   }
 }
 
-function statusBadge(status) {
-  const [label, symbol] = statuses[status];
-  const badge = element("span", "badge " + status);
+function statusBadge(status, reasonCode) {
+  const kind = status === "suggested" ? suggestionKinds[reasonCode] : undefined;
+  const [label, symbol, variant] = kind ?? statuses[status];
+  const badge = element("span", "badge " + status + (variant ? " " + variant : ""));
   if (symbol) badge.append(icon(symbol));
   badge.append(document.createTextNode(label));
   return badge;
@@ -222,12 +246,12 @@ function renderStats({rows}) {
   ));
 }
 
-function queueRow({id, note, amount, date, status}) {
+function queueRow({id, note, amount, date, status, reasonCode}) {
   const openOrder = status === "open";
   const row = element("button", "queue-row");
   const copy = element("span", "row-copy");
   copy.append(element("strong", "", note || "—"), element("small", "", id + " · " + dateLabel(date)));
-  row.append(copy, element("span", "row-amount", money(amount)), statusBadge(status));
+  row.append(copy, element("span", "row-amount", money(amount)), statusBadge(status, reasonCode));
   row.type = "button";
   row.dataset[openOrder ? "order" : "tx"] = id;
   row.setAttribute("aria-current", String(id === (openOrder ? selectedOrderId : selectedId)));
@@ -297,6 +321,7 @@ function renderQueue({openOrders}, visibleRows) {
         amount: transaction.direction === "debit" ? -transaction.amount_vnd : transaction.amount_vnd,
         date: transaction.booked_at,
         status: row.status,
+        reasonCode: row.match?.reason_code,
       }));
     }
   }
@@ -415,7 +440,11 @@ function renderEvidence(context, row) {
     confirmed: "Đã ghép với dữ liệu đã nhập.",
     deferred: "Khoản này được giữ lại để kiểm tra sau.",
   }[status] ?? reasons[match?.reason_code] ?? "Kiểm tra lời nhắn và ghi chú gốc trước khi ghép.";
-  stateLine.append(statusBadge(status), element("p", "", reason));
+  stateLine.append(statusBadge(status, match?.reason_code), element("p", "", reason));
+  if (status === "review") {
+    stateLine.append(element("p", "state-next",
+      "Cần duyệt tay: đối chiếu lời nhắn với ghi chú đơn, rồi ghép đúng đơn hoặc chọn Để chờ."));
+  }
 
   const compare = element("div", "comparison");
   const source = proof({
@@ -486,6 +515,7 @@ function renderWorkspace() {
     state.orders.length + " đơn hàng · Dữ liệu từ hai tệp CSV"
   );
   byId("model-warning").hidden = state.model_available;
+  byId("loaded-notice").hidden = datasetId(state.version) !== loadedDataset;
   const context = readWorkspace();
   const visibleRows = {
     all: context.rows,
@@ -538,6 +568,7 @@ function openDataDialog(mode) {
   byId("upload-title").hidden = !changesData;
   showUploadError();
   uploadForm.reset();
+  showSelection();
   dataDialog.showModal();
 }
 
@@ -564,10 +595,24 @@ async function allowReplacement() {
   });
 }
 
+// Decisions only change the suffix of a version, so the prefix identifies one import.
+function datasetId(version) {
+  return version.split(".")[0];
+}
+
+function loadedSummary(next) {
+  const counts = next.orders.length + " đơn hàng, " + next.transactions.length + " dòng bảng thu";
+  return next.transactions.length
+    ? "Đã nạp " + counts + ". Tiếp theo: chọn từng dòng, đối chiếu rồi ghép hoặc để chờ. Xong thì bấm “Xuất CSV”."
+    : "Đã nạp " + counts + ". Để đối soát, bấm “Đổi dữ liệu” và nhập bảng thu có giao dịch.";
+}
+
 function loadNewState(response) {
   return response.json().then((next) => {
     dataDialog.close();
     uploadForm.reset();
+    loadedDataset = datasetId(next.version);
+    byId("loaded-message").textContent = loadedSummary(next);
     applyState(next, {reset: true, focus: true});
     announce("Đã mở ca đối soát.");
   });
@@ -575,15 +620,20 @@ function loadNewState(response) {
 
 async function loadSample(sample) {
   if (busy || !await allowReplacement()) return;
+  // The data dialog has its own progress line. This one covers the welcome screen.
+  const progress = byId("sample-progress");
+  progress.hidden = dataDialog.open;
+  if (!progress.hidden) announce("Đang mở ca mẫu…");
   await run(async () => {
     const response = await postJson("/sessions", {sample});
     await loadNewState(response);
   }, showImportError);
+  progress.hidden = true;
 }
 
-async function showImportError(error) {
+async function showImportError(error, nextStep = "") {
   if (error.status === 409) await reload().catch(() => {});
-  if (dataDialog.open) showUploadError(error.message);
+  if (dataDialog.open) showUploadError(error.message, nextStep);
   else showError(error.message);
 }
 
@@ -592,10 +642,11 @@ async function importFiles(event) {
   if (busy || !await allowReplacement()) return;
   showUploadError();
   const files = new FormData(uploadForm);
+  byId("upload-selection").textContent = "";
   await run(async () => {
     const response = await request("/imports", {method: "POST", headers: versionHeader(), body: files});
     await loadNewState(response);
-  }, showImportError);
+  }, (error) => showImportError(error, importNextSteps[error.status]));
 }
 
 async function saveDecision(row, action, orderId) {
@@ -669,7 +720,12 @@ byId("export").addEventListener("click", exportCsv);
 byId("delete-data").addEventListener("click", deleteData);
 byId("retry").addEventListener("click", () => run(reload, (error) => showError(error.message, true)));
 byId("dismiss-error").addEventListener("click", () => showError());
+// The link jumps to the guide, so a collapsed guide also has to be opened.
+document.querySelector(".hero-guide-link").addEventListener("click", () => {
+  byId("quick-guide").open = true;
+});
 uploadForm.addEventListener("submit", importFiles);
+uploadForm.addEventListener("change", showSelection);
 dataDialog.addEventListener("cancel", (event) => {
   if (busy) event.preventDefault();
 });
