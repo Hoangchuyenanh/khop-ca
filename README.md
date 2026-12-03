@@ -95,9 +95,9 @@ Mỗi phiên bỏ hai lượt làm nóng. Dòng đầu đạt mục tiêu nội 
 
 ### Bản chạy trực tuyến
 
-Railway Trial chạy bản dựng từ commit `61af1df` tại Singapore, với một tiến trình FastAPI, E5 CPU và volume SQLite 500 MB tại `/var/lib/khopca`. Serverless đã tắt. Bản chạy được cập nhật bằng thao tác triển khai thủ công. Railway kiểm tra `/readyz` khi khởi động và thử lại tối đa 10 lần nếu tiến trình gặp lỗi. [Ứng dụng](https://khop-ca-production.up.railway.app) · [Trạng thái E5](https://khop-ca-production.up.railway.app/readyz)
+Railway Trial chạy bản dựng từ commit `eeede60` tại Singapore, với một tiến trình FastAPI, E5 CPU và volume SQLite 500 MB tại `/var/lib/khopca`. Serverless đã tắt. Bản chạy được cập nhật bằng thao tác triển khai thủ công. Railway kiểm tra `/readyz` khi khởi động và thử lại tối đa 10 lần nếu tiến trình gặp lỗi. [Ứng dụng](https://khop-ca-production.up.railway.app) · [Trạng thái E5](https://khop-ca-production.up.railway.app/readyz)
 
-Ngày 28/11/2026, đã đọc lại cùng cặp T101 → A17 và báo cáo 9 dòng sau khi Railway khởi động một tiến trình mới. Bộ kiểm thử đạt **74 kiểm thử và 19 kiểm tra con** khi cấu hình Edge chạy qua URL HTTPS. Khi nộp bài, giữ nguyên bản chạy đến hết ngày **11/12/2026**, giờ Việt Nam. [Bảng điều khiển Railway](https://railway.com/project/f3cc24b0-2a44-4bf2-ad16-4c8200558ad3)
+Ngày 28/11/2026, đã đọc lại cùng cặp T101 → A17 và báo cáo 9 dòng sau khi Railway khởi động một tiến trình mới. Bộ kiểm thử đạt **74 kiểm thử và 19 kiểm tra con** khi cấu hình Edge chạy qua URL HTTPS. Ngày 03/12/2026, bản chạy được triển khai lại từ commit `eeede60` để thêm hướng dẫn nhanh và làm rõ nhãn trạng thái, mã Python giữ nguyên. Trước khi triển khai, bộ đầy đủ đạt 74 kiểm thử và 19 kiểm tra con trên máy chủ cục bộ. Sau khi triển khai, 10 kiểm thử trình duyệt Edge đạt qua URL HTTPS. Khi nộp bài, giữ nguyên bản chạy đến hết ngày **11/12/2026**, giờ Việt Nam. [Bảng điều khiển Railway](https://railway.com/project/f3cc24b0-2a44-4bf2-ad16-4c8200558ad3)
 
 | Tải qua HTTPS ở Singapore | Số yêu cầu đo | Trung vị | p95 |
 |---|---:|---:|---:|
@@ -140,6 +140,6 @@ Repo và ngữ cảnh Docker bỏ qua tệp môi trường, khóa, trọng số 
 | [MoMo Tech Contest](https://techday.momo.vn/topic.html), [thể lệ](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf) | Tài liệu tham chiếu của BTC, truy cập qua các liên kết này khi dùng ZIP mã nguồn. |
 | `data/demo/` và `data/benchmark/` | Tình huống tiếng Việt do dự án tự soạn với hỗ trợ AI, dùng để minh họa và đánh giá. Không dùng sao kê hoặc thông tin cá nhân thật. |
 | OpenAI Codex và các skill Superpowers | Hỗ trợ lập kế hoạch, viết mã, soạn dữ liệu mô phỏng và kiểm thử. Các chỉ số công bố lấy từ lệnh thực thi. |
-| Claude Code (Anthropic) | Ngày 03/12/2026: hỗ trợ rà soát bàn giao, chỉnh giao diện, viết hướng dẫn nhanh trong ứng dụng, soạn hướng dẫn PDF một trang và chạy kiểm thử. |
+| Claude Code (Anthropic) | Ngày 03/12/2026: hỗ trợ rà soát bàn giao, chỉnh giao diện, viết hướng dẫn nhanh trong ứng dụng, soạn hướng dẫn PDF một trang và bộ slide dự thi, chạy kiểm thử và triển khai lại lên Railway. |
 
 Phiên bản thư viện trực tiếp nằm trong `requirements.txt` và `requirements-dev.txt`. `requirements-linux.lock` ghim các gói dùng để dựng container. Giữ thông báo giấy phép của từng tài nguyên khi phân phối kèm.
