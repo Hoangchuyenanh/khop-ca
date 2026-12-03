@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khớp Ca · Tài liệu trình chiếu · Better World</title>
+  <style>
+    /* Mười trang 16:9. Dựng PDF bằng: .venv/Scripts/python.exe submission/slides/render.py */
+    @page { size: 1280px 720px; margin: 0; }
+    :root {
+      --ink: #241c30; --secondary: #4d4358; --muted: #685e72; --accent: #a52469; --accent-dark: #821850;
+      --accent-light: #faedf5; --canvas: #f7f4f8; --line: #e0d6e3; --teal: #126558; --teal-light: #e7f6f0;
+      --gold: #805012; --gold-light: #fff2db; --red: #9b304a; --red-light: #fbeaee; --base-bar: #8a7f92;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { color: var(--ink); background: #fff; font: 17px/1.45 "Segoe UI", system-ui, sans-serif; }
+    @media screen { body { background: #4a434f; } .slide { margin: 16px auto; } }
+    a { color: var(--accent-dark); text-decoration: none; }
+    ul, ol { list-style: none; }
+    h1, h2, h3 { line-height: 1.18; letter-spacing: -.022em; }
+    h2 { font-size: 34px; }
+    h3 { font-size: 19px; letter-spacing: -.01em; }
+    code, .mono { font-family: Consolas, "Courier New", monospace; }
+    strong { font-weight: 700; }
+    .nowrap { white-space: nowrap; }
+
+    .slide { position: relative; width: 1280px; height: 720px; overflow: hidden; padding: 38px 56px 0; background: #fff; break-after: page; }
+    .slide:last-of-type { break-after: auto; }
+    .lede { margin-top: 6px; color: var(--secondary); font-size: 18px; }
+    .content { margin-top: 22px; }
+    .source { position: absolute; left: 56px; right: 56px; bottom: 45px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    footer { position: absolute; left: 56px; right: 56px; bottom: 14px; display: flex; justify-content: space-between; padding-top: 7px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+    footer b { color: var(--ink); font-weight: 650; }
+
+    .badge { display: inline-block; padding: 1px 11px; border: 1.5px solid transparent; border-radius: 20px; font-size: 14px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+    .by-id { color: var(--accent-dark); border-color: var(--accent-dark); border-radius: 5px; }
+    .by-ai { color: var(--accent-dark); background: var(--accent-light); border: 1.5px dashed var(--accent); }
+    .review { color: var(--gold); background: var(--gold-light); border-color: #d9ac6b; }
+    .neutral { color: var(--secondary); background: #efeaf0; }
+    .confirmed { color: var(--teal); background: var(--teal-light); }
+    .ui { display: inline-block; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: .92em; font-weight: 700; line-height: 1.55; white-space: nowrap; }
+    .ui.main { color: #fff; background: var(--accent); border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    thead th { color: var(--muted); font-size: 14px; font-weight: 600; border-bottom: 1.5px solid #bdaec3; vertical-align: bottom; line-height: 1.3; }
+    td { font-size: 16px; line-height: 1.35; }
+    td small { display: block; color: var(--muted); font-size: 13.5px; }
+    th:first-child, td:first-child { padding-left: 0; }
+    th:last-child, td:last-child { padding-right: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* 1 · Bìa */
+    .cover { display: grid; grid-template-columns: 600px 1fr; gap: 56px; padding-top: 48px; }
+    .brand { display: flex; align-items: center; gap: 13px; font-size: 31px; font-weight: 780; letter-spacing: -.05em; }
+    .brand em { font-style: normal; color: var(--accent); }
+    .mark { position: relative; width: 50px; height: 50px; border-radius: 15px; background: var(--accent); }
+    .mark i { position: absolute; width: 18px; height: 11px; border: 2.6px solid #fff; border-radius: 6px; transform: rotate(-38deg); }
+    .mark i:first-child { left: 10px; top: 23px; }
+    .mark i:last-child { right: 10px; top: 16px; }
+    .cover h1 { margin-top: 64px; font-size: 70px; line-height: 1.12; letter-spacing: -.035em; }
+    .cover h1 span { display: block; color: var(--accent); }
+    .cover .pitch { margin-top: 22px; color: var(--secondary); font-size: 21px; line-height: 1.5; }
+    .cover .team { margin-top: 38px; font-size: 18px; }
+    .cover .team strong { display: block; font-size: 24px; }
+    .cover .team span { color: var(--secondary); }
+    .try { position: absolute; left: 56px; right: 56px; bottom: 38px; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 13px 22px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--accent-light); }
+    .try a { font-size: 22px; font-weight: 700; }
+    .try span { color: var(--secondary); font-size: 16px; text-align: right; }
+    .puzzle { align-self: start; margin-top: 22px; padding: 28px; border-radius: 22px; background: var(--canvas); }
+    .doc { padding: 16px 20px; border: 1.5px solid var(--line); border-radius: 13px; background: #fff; }
+    .doc .kind { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+    .doc .kind b { color: var(--ink); font-family: Consolas, monospace; font-size: 16px; }
+    .doc q { display: block; margin-top: 4px; font-size: 20px; font-weight: 600; line-height: 1.35; }
+    .doc .money { display: block; margin-top: 4px; font-size: 25px; font-weight: 750; }
+    .doc .money.in { color: var(--teal); }
+    .link { display: flex; justify-content: center; align-items: center; height: 76px; position: relative; }
+    .link::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed #bda3bf; }
+    .link b { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 26px; line-height: 42px; text-align: center; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .pair .doc q { min-height: 54px; font-size: 18px; }
+    .pair .doc .money { font-size: 21px; }
+    .puzzle > p { margin-top: 16px; color: var(--muted); font-size: 13.5px; text-align: center; }
+
+    /* 2 · Vấn đề */
+    .memos td { padding-top: 13px; padding-bottom: 13px; }
+    .memos q { font-size: 18px; font-weight: 650; }
+    .memos .row-ai td { background: var(--accent-light); }
+    .memos .row-ai td:first-child { padding-left: 12px; box-shadow: inset 4px 0 0 var(--accent); }
+    .memos td:first-child, .memos th:first-child { padding-left: 12px; }
+    .memos td:last-child, .memos th:last-child { padding-right: 12px; }
+    .below { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; }
+    .below div { padding: 14px 18px; border-radius: 12px; background: var(--canvas); font-size: 16px; }
+    .below h3 { margin-bottom: 4px; font-size: 17px; }
+    .big { color: var(--accent-dark); font-size: 28px; font-weight: 750; letter-spacing: -.02em; }
+
+    /* 3 · Giải pháp */
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+    .flow li { position: relative; padding-top: 13px; border-top: 3px solid var(--accent); }
+    .flow li + li::before { content: "›"; position: absolute; left: -22px; top: 22px; color: var(--accent); font-size: 30px; line-height: 1; }
+    .flow h3 b { color: var(--accent); margin-right: 7px; }
+    .flow p { margin-top: 7px; color: var(--secondary); font-size: 15.5px; line-height: 1.7; }
+    .gap-title { margin: 24px 0 6px; }
+    .compare td { padding-top: 10px; padding-bottom: 10px; font-size: 15.5px; }
+    .compare td:first-child { width: 290px; font-weight: 650; }
+    .compare td:nth-child(2) { width: 345px; }
+    .compare tr.us td { background: var(--accent-light); font-weight: 600; }
+    .compare tr.us td:first-child { padding-left: 12px; color: var(--accent-dark); box-shadow: inset 4px 0 0 var(--accent); font-weight: 750; }
+    .compare tr:not(.us) td:first-child { padding-left: 12px; }
+    .compare th:first-child { padding-left: 12px; }
+
+    /* 4, 5 · Demo */
+    .demo { display: grid; gap: 40px; align-items: start; margin-top: 18px; }
+    .demo.a { grid-template-columns: 450px 1fr; }
+    .demo.b { grid-template-columns: 482px 1fr; }
+    .shot img { display: block; width: 100%; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 10px 26px #32193914; }
+    .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
+    .path i { color: var(--accent); font-style: normal; font-size: 22px; line-height: 1; }
+    .scores { margin-top: 18px; }
+    .scores td, .scores th { padding-top: 8px; padding-bottom: 8px; }
+    .scores thead th { color: var(--ink); font-size: 16px; }
+    .scores thead th small { display: block; color: var(--muted); font-weight: 400; font-size: 13.5px; }
+    .scores td.num, .scores th.num { width: 205px; }
+    .scores tr.total td { font-size: 19px; font-weight: 750; }
+    .scores .win { color: var(--accent-dark); }
+    .points { margin-top: 18px; }
+    .points li { position: relative; padding-left: 20px; font-size: 16.5px; }
+    .points li::before { content: ""; position: absolute; left: 0; top: 9px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+    .points li + li { margin-top: 10px; }
+    .stops { margin-top: 8px; }
+    .stops li { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+    .stops li span:last-child { color: var(--muted); font-size: 14px; text-align: right; }
+    .after { margin-top: 20px; }
+    .after > p { margin-top: 5px; font-size: 16px; }
+    .csv { margin-top: 10px; }
+    .csv th { padding-top: 4px; padding-bottom: 4px; font-size: 13px; }
+    .csv td { padding-top: 4px; padding-bottom: 4px; font-size: 14.5px; }
+
+    /* 6 · AI */
+    .pipe { display: grid; grid-template-columns: 188px 188px 188px 1fr 190px; gap: 20px; align-items: stretch; }
+    .stage { position: relative; display: flex; flex-direction: column; padding: 14px 14px 12px; border: 1.5px solid var(--line); border-radius: 13px; }
+    .stage + .stage::before { content: "›"; position: absolute; left: -16px; top: 76px; color: var(--accent); font-size: 28px; line-height: 1; }
+    .stage .who { align-self: flex-start; margin-bottom: 8px; padding: 0 9px; border-radius: 12px; background: #efeaf0; color: var(--secondary); font-size: 12.5px; font-weight: 700; }
+    .stage h3 { font-size: 17px; }
+    .stage p { margin-top: 7px; font-size: 14.5px; line-height: 1.45; }
+    .stage .out { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--secondary); font-size: 13.5px; line-height: 1.75; }
+    .stage.ai { border: 2.5px solid var(--accent); background: var(--accent-light); }
+    .stage.ai .who { color: #fff; background: var(--accent); }
+    .stage.human { border-color: var(--teal); background: var(--teal-light); }
+    .stage.human .who { color: #fff; background: var(--teal); }
+    .formula { margin-top: 10px; padding: 8px 6px; border-radius: 8px; background: #fff; font-size: 15px; font-weight: 700; text-align: center; }
+    .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 26px; }
+    .why div { padding-top: 11px; border-top: 1.5px solid var(--line); font-size: 15.5px; }
+    .why h3 { margin-bottom: 5px; font-size: 17px; }
+
+    .band { margin-top: 26px; padding: 13px 18px; border-radius: 12px; background: var(--canvas); font-size: 15.5px; }
+
+    /* 7 · Kết quả */
+    .results { display: grid; grid-template-columns: 454px 1fr; gap: 42px; }
+    .chart { margin-top: 16px; }
+    .bar-row + .bar-row { margin-top: 17px; }
+    .bar-row > span { display: block; margin-bottom: 5px; font-size: 15.5px; }
+    .bar-line { display: flex; align-items: center; gap: 12px; border-left: 2px solid #9d90a5; }
+    .bar { display: block; height: 28px; border-radius: 0 4px 4px 0; background: var(--base-bar); }
+    .bar-line b { font-size: 21px; font-variant-numeric: tabular-nums; }
+    .bar-row.us > span { font-weight: 750; }
+    .bar-row.us .bar { background: var(--accent); }
+    .bar-row.us b { font-size: 26px; }
+    .metric th, .metric td { padding-left: 8px; padding-right: 8px; }
+    .metric th:first-child, .metric td:first-child { padding-left: 0; }
+    .metric thead tr:first-child th { border-bottom: 1px solid var(--line); color: var(--ink); text-align: center; }
+    .metric thead th.num { text-align: right; }
+    .metric td { padding-top: 11px; padding-bottom: 11px; font-size: 16px; }
+    .metric .split { border-left: 1.5px solid var(--line); padding-left: 14px; }
+    .metric tr.us td { background: var(--accent-light); font-weight: 750; }
+    .metric tr.us td:first-child { padding-left: 8px; }
+    .metric tr:not(.us) td:first-child { padding-left: 8px; }
+    .metric thead tr:last-child th:first-child { padding-left: 8px; }
+    .targets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+    .target { padding: 12px 15px 13px; border-radius: 12px; }
+    .target .verdict { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 750; }
+    .target .verdict i { width: 21px; height: 21px; border-radius: 50%; color: #fff; font-style: normal; font-size: 13px; line-height: 20px; text-align: center; }
+    .target .value { display: block; margin-top: 5px; font-size: 24px; font-weight: 750; letter-spacing: -.02em; }
+    .target p { margin-top: 1px; font-size: 14px; line-height: 1.4; }
+    .miss { background: var(--red-light); } .miss .verdict { color: var(--red); } .miss .verdict i { background: var(--red); }
+    .met { background: var(--teal-light); } .met .verdict { color: var(--teal); } .met .verdict i { background: var(--teal); }
+    .unmeasured { background: #efeaf0; } .unmeasured .verdict { color: var(--secondary); } .unmeasured .verdict i { background: var(--secondary); }
+
+    /* 8 · Ca sai và an toàn */
+    .fails td { padding-top: 8px; padding-bottom: 8px; font-size: 15.5px; }
+    .fails thead th { padding-top: 0; }
+    .fails td:first-child { width: 62px; font-family: Consolas, monospace; font-weight: 700; }
+    .fails td:nth-child(2) { width: 315px; font-weight: 600; }
+    .fails td:nth-child(3) { width: 505px; }
+    .fails td.num small { font-size: 12.5px; }
+    .lesson { margin-top: 10px; padding: 9px 15px; border-radius: 10px; background: var(--gold-light); font-size: 15px; }
+    .safety { display: grid; grid-template-columns: 1.15fr 1fr; gap: 42px; margin-top: 18px; }
+    .safety h3 { margin-bottom: 7px; }
+    .safety .points { margin-top: 0; }
+    .safety .points li { font-size: 15px; line-height: 1.42; }
+    .safety .points li + li { margin-top: 5px; }
+    .safety .points li::before { top: 7px; }
+
+    /* 9 · Triển khai */
+    .deploy { display: grid; grid-template-columns: 455px 1fr; gap: 44px; }
+    .arch { padding: 18px; border-radius: 16px; background: var(--canvas); }
+    .node { padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; font-size: 14.5px; line-height: 1.4; }
+    .node strong { display: block; font-size: 16px; }
+    .wire { padding: 4px 0; color: var(--accent-dark); font-size: 13.5px; font-weight: 700; text-align: center; }
+    .box { padding: 11px; border: 2px dashed #b59dbb; border-radius: 13px; }
+    .box > p { margin-bottom: 8px; color: var(--secondary); font-size: 13.5px; font-weight: 650; text-align: center; }
+    .box .node + .node { margin-top: 8px; }
+    .box .two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-top: 8px; }
+    .box .two .node { margin-top: 0; }
+    .box .two .node.ai { border-color: var(--accent); background: var(--accent-light); }
+    .perf td { padding-top: 8px; padding-bottom: 8px; }
+    .perf .p95 { font-weight: 750; }
+    .perf-note { margin-top: 8px; font-size: 15px; }
+    .quality { margin-top: 20px; }
+    .quality h3 { margin-bottom: 8px; }
+    .quality .points { margin-top: 0; }
+    .quality .points li { font-size: 15.5px; }
+    .quality .points li + li { margin-top: 7px; }
+
+    /* 10 · Bước tiếp theo */
+    .closing { display: grid; grid-template-columns: 1fr 520px; gap: 44px; }
+    .roadmap li { position: relative; padding: 0 0 16px 48px; }
+    .roadmap li::before { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 750; line-height: 31px; text-align: center; content: attr(data-n); }
+    .roadmap li + li::after { content: ""; position: absolute; left: 15px; top: -14px; height: 12px; border-left: 2px solid #cfb9d2; }
+    .roadmap h3 { padding-top: 3px; }
+    .roadmap p { margin-top: 4px; color: var(--secondary); font-size: 15.5px; line-height: 1.45; }
+    .assets { padding: 17px 20px 15px; border-radius: 16px; background: var(--canvas); }
+    .assets h3 { margin-bottom: 4px; }
+    .assets dt { margin-top: 9px; font-size: 14px; font-weight: 750; color: var(--accent-dark); }
+    .assets dd { font-size: 14px; line-height: 1.42; }
+    .closing-try { bottom: 45px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1 -->
+  <section class="slide">
+    <div class="cover">
+      <div>
+        <p class="brand"><span class="mark"><i></i><i></i></span><span>Khớp <em>Ca</em></span></p>
+        <h1>Tiền đã vào.<span>Của đơn nào?</span></h1>
+        <p class="pitch">Trợ lý đối soát cho cửa hàng nhận đơn qua chat: đặt lời nhắn chuyển khoản cạnh ghi chú đơn, gợi ý cặp ghép khi có manh mối, và để người bán quyết định.</p>
+        <p class="team"><strong>Đội Better World</strong><span>MoMo Tech Contest 2026 · Chủ đề Trợ lý AI</span></p>
+      </div>
+      <div class="puzzle">
+        <div class="doc">
+          <p class="kind"><span>Khoản thu · 11:47</span><b>T101</b></p>
+          <q>2 phan khong thit giao cong</q>
+          <span class="money in">+120.000 ₫</span>
+        </div>
+        <div class="link"><b>?</b></div>
+        <div class="pair">
+          <div class="doc">
+            <p class="kind"><span>Đơn · 11:42</span><b>A17</b></p>
+            <q>hai suất chay, giao cổng trường</q>
+            <span class="money">120.000 ₫</span>
+          </div>
+          <div class="doc">
+            <p class="kind"><span>Đơn · 11:43</span><b>B41</b></p>
+            <q>hai suất cơm sườn, lấy tại quầy</q>
+            <span class="money">120.000 ₫</span>
+          </div>
+        </div>
+        <p>Ca mẫu trong ứng dụng, dữ liệu mô phỏng</p>
+      </div>
+    </div>
+    <p class="try">
+      <a href="https://khop-ca-production.up.railway.app">https://khop-ca-production.up.railway.app</a>
+      <span>Dùng thử ngay trên web, không cần đăng nhập</span>
+    </p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <h2>Khách chuyển đủ tiền nhưng quên ghi mã đơn</h2>
+    <p class="lede">Người dùng chúng tôi chọn: cửa hàng nhỏ nhận đơn qua chat, thu tiền bằng QR tĩnh, xuất được danh sách đơn và bảng thu. Trước khi bàn giao ca, mỗi khoản phải về đúng một đơn.</p>
+    <div class="content">
+      <table class="memos">
+        <thead><tr><th style="width:290px">Lời nhắn chuyển khoản</th><th style="width:105px" class="num">Số tiền</th><th>Đơn cùng số tiền trong ca</th><th style="width:330px">Muốn ghép đúng thì cần gì</th></tr></thead>
+        <tbody>
+          <tr><td><q>thanh toan don C23</q></td><td class="num">85.000 ₫</td><td><strong>C23</strong> một cơm gà và trà đá, lấy mang về</td><td>Có mã. Một quy tắc đơn giản là đủ.</td></tr>
+          <tr class="row-ai"><td><q>2 phan khong thit giao cong</q></td><td class="num">120.000 ₫</td><td><strong>A17</strong> hai suất chay, giao cổng trường<br><strong>B41</strong> hai suất cơm sườn, lấy tại quầy</td><td><strong>Không mã, còn manh mối.</strong> Phải hiểu “khong thit” gần với “chay”, kể cả khi gõ không dấu.</td></tr>
+          <tr><td><q>chuyen tien</q></td><td class="num">120.000 ₫</td><td>A17 và B41 như trên</td><td>Không có manh mối. Phải hỏi lại khách.</td></tr>
+          <tr><td><q>com kho</q></td><td class="num">75.000 ₫</td><td><strong>E53</strong>, <strong>F38</strong> cùng ghi “cơm cá kho, thêm canh”</td><td>Manh mối không phân biệt được. Phải hỏi lại khách.</td></tr>
+        </tbody>
+      </table>
+      <div class="below">
+        <div>
+          <h3>Cái giá của việc đoán</h3>
+          <p>Ghép nhầm thì một đơn bị coi là đã trả, còn đơn đã trả thật vẫn treo. Dò tay thì phải lật qua lại giữa bảng thu, sổ đơn và đoạn chat đúng lúc chốt ca.</p>
+        </div>
+        <div>
+          <h3>Quy mô của phương thức thanh toán</h3>
+          <p><span class="big">311 triệu</span> giao dịch thanh toán qua QR code, giá trị 274,2 nghìn tỷ đồng, trong 8 tháng đầu 2026.</p>
+        </div>
+      </div>
+    </div>
+    <p class="source">Bốn lời nhắn lấy từ hai ca mẫu mô phỏng. Số liệu QR: Ngân hàng Nhà nước, theo <a href="https://www.napas.com.vn/hoi-thao-thuc-day-thanh-toan-xuyen-bien-gioi-qua-ma-qr-dong-luc-moi-cho-ban-le-va-du-lich-182260926085853408.htm">bài của NAPAS ngày 25/09/2026</a>. Đội chưa đo tần suất khoản thiếu mã tại cửa hàng thật.</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>2 / 10</span></footer>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <h2>Khớp Ca đặt hai chứng từ cạnh nhau, người bán quyết định</h2>
+    <p class="lede">AI dò và xếp hạng. Con người giữ quyền ghi nhận: không cặp nào được tự xác nhận.</p>
+    <div class="content">
+      <ol class="flow">
+        <li><h3><b>1</b>Đưa dữ liệu vào ca</h3><p><span class="ui">Nhập hai CSV</span> gồm bảng đơn hàng và bảng thu, hoặc <span class="ui">Dùng ca mẫu</span>.</p></li>
+        <li><h3><b>2</b>Nhận trạng thái</h3><p><span class="badge by-id">Khớp chính xác</span> <span class="badge by-ai">Gợi ý AI</span> <span class="badge review">Cần kiểm tra</span> <span class="badge neutral">Chưa có đơn</span></p></li>
+        <li><h3><b>3</b>Đối chiếu, quyết định</h3><p>Đọc nguyên văn hai bên rồi <span class="ui">Ghép với A17</span>, <span class="ui">Để chờ</span> hoặc <span class="ui">Hoàn tác</span>.</p></li>
+        <li><h3><b>4</b>Bàn giao ca</h3><p><span class="ui">Xuất CSV</span>: cặp đã ghép, khoản còn chờ và đơn chưa ghép.</p></li>
+      </ol>
+      <h3 class="gap-title">Khoảng trống chúng tôi chọn</h3>
+      <table class="compare">
+        <thead><tr><th>Cách đang có</th><th>Câu hỏi được trả lời</th><th>Cách làm</th></tr></thead>
+        <tbody>
+          <tr><td>Loa thông báo chuyển khoản<small>ví dụ Loa MoMo</small></td><td>Tiền đã về chưa, bao nhiêu?</td><td>Loa đọc số tiền nhận được. Gắn khoản đó vào đơn nào là bước tiếp theo.</td></tr>
+          <tr><td>Bóc mã thanh toán từ nội dung<small>ví dụ SePay</small></td><td>Nội dung có mã đúng mẫu không?</td><td>Không khớp mẫu mã thì trường mã để trống.</td></tr>
+          <tr><td>Đối soát tự động trong phần mềm kế toán<small>ví dụ Xero JAX</small></td><td>Giao dịch ngân hàng khớp bản ghi nào trong sổ?</td><td>Tự ghép khi đủ chắc, nếu không thì gợi ý, có giải thích và cho sửa.</td></tr>
+          <tr class="us"><td>Khớp Ca</td><td>Khoản không ghi mã này thuộc đơn nào trong ca?</td><td>So nghĩa lời nhắn tiếng Việt với ghi chú đơn, báo khi chưa đủ chắc. Chỉ cần hai tệp CSV.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Mô tả ba cách đang có dựa trên trang công khai của <a href="https://www.momo.vn/blog/chong-lua-dao-khi-thanh-toan-voi-loa-momo-c103dt1764">MoMo</a>, <a href="https://developer.sepay.vn/vi/sepay-webhooks/cau-hinh-ma-thanh-toan">SePay</a> và <a href="https://www.xero.com/us/accounting-software/reconcile-bank-transactions/">Xero</a>, đọc ngày 03/12/2026. Đối soát tự động đã có trên thị trường; phần chúng tôi tập trung là đơn qua chat tiếng Việt thiếu mã.</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>3 / 10</span></footer>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <h2>Không mã, không dấu: Khớp Ca đưa đơn A17 lên đầu</h2>
+    <div class="demo a">
+      <figure class="shot"><img src="img/ca-mau-t101.png" alt="Màn hình Kiểm tra chứng từ của khoản T101: nhãn Gợi ý AI, đơn A17 đứng trên đơn B41, có nút Ghép với A17"></figure>
+      <div>
+        <p class="path"><span class="ui">Dùng ca mẫu</span><i>›</i><span>khoản T101</span><i>›</i><span class="ui main">Ghép với A17</span><i>›</i><span class="ui">Xuất CSV</span></p>
+        <table class="scores">
+          <thead><tr><th>Cùng 120.000 ₫</th><th class="num">A17<small>suất chay, giao cổng trường</small></th><th class="num">B41<small>cơm sườn, lấy tại quầy</small></th></tr></thead>
+          <tbody>
+            <tr><td>Ngữ nghĩa E5</td><td class="num">88</td><td class="num">87</td></tr>
+            <tr><td>So chữ RapidFuzz</td><td class="num">57</td><td class="num">40</td></tr>
+            <tr class="total"><td>Điểm xếp hạng</td><td class="num win">86</td><td class="num">83</td></tr>
+          </tbody>
+        </table>
+        <ul class="points">
+          <li><strong>So chữ một mình không đủ:</strong> 57 điểm, dưới ngưỡng 78 của phương án chỉ so chữ.</li>
+          <li><strong>Kết hợp thì đủ, nhưng sát:</strong> A17 hơn B41 2,4 điểm (85,8 so với 83,4), trên mức tối thiểu 1,8. E5 và so chữ mỗi bên góp khoảng một nửa.</li>
+          <li><strong>Vì sát nên người bán phải đọc:</strong> màn hình để nguyên văn hai ghi chú, giờ và số tiền ngay cạnh khoản thu.</li>
+          <li><strong>Điểm xếp hạng không phải xác suất đúng.</strong> Nó chỉ cho biết thứ tự.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="source">Ảnh chụp và điểm số từ ứng dụng chạy mã nguồn ngày 03/12/2026 với mô hình E5 thật, trên ca mẫu mô phỏng. Điểm hiển thị theo thang 100, làm tròn.</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>4 / 10</span></footer>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <h2>Thiếu manh mối thì dừng lại, bấm nhầm thì hoàn tác</h2>
+    <div class="demo b">
+      <figure class="shot"><img src="img/loi-nhan-chung-chung.png" alt="Khoản T101 chỉ ghi chuyen tien: nhãn Cần kiểm tra, hai đơn A17 và B41 đều còn mở, có nút Để chờ"></figure>
+      <div>
+        <p class="path"><span class="ui">Đổi dữ liệu</span><i>›</i><span class="ui">Lời nhắn chung chung</span><i>›</i><span class="ui">Thay dữ liệu</span></p>
+        <p style="margin-top:14px"><span class="badge review">Cần kiểm tra</span> &nbsp;hiện ra và không đơn nào được đề xuất, khi:</p>
+        <ul class="stops">
+          <li><span>Lời nhắn chung chung, như “chuyen tien”</span><span>quy tắc</span></li>
+          <li><span>Hai đơn đầu sát điểm, như “com kho” (86 và 86)</span><span>ngưỡng khoảng cách</span></li>
+          <li><span>Điểm đơn đứng đầu còn thấp</span><span>ngưỡng tối thiểu</span></li>
+          <li><span>Nhiều khoản thu cùng nhắm một đơn</span><span>quy tắc cạnh tranh</span></li>
+          <li><span>Mã trong lời nhắn lạ, mâu thuẫn hoặc lệch số tiền</span><span>quy tắc</span></li>
+        </ul>
+        <div class="after">
+          <h3>Sau khi người bán quyết định</h3>
+          <p>Ghép sai thì <span class="ui">Hoàn tác</span>. Cuối ca <span class="ui">Xuất CSV</span> để người nhận ca biết việc còn lại.</p>
+          <table class="csv">
+            <thead><tr><th style="width:150px">Trạng thái</th><th style="width:105px">Giao dịch</th><th>Lời nhắn chuyển khoản</th><th style="width:80px">Mã đơn</th></tr></thead>
+            <tbody>
+              <tr><td>Đã ghép</td><td class="mono">T101</td><td>2 phan khong thit giao cong</td><td class="mono">A17</td></tr>
+              <tr><td>Chưa ghép</td><td class="mono">T103</td><td>com kho</td><td>—</td></tr>
+              <tr><td>Đơn chưa ghép</td><td>—</td><td>—</td><td class="mono">B41</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="source">Bảng nhỏ trích ba dòng, rút gọn cột, từ báo cáo CSV tải về sau khi ghép T101 ở ca mẫu chuẩn.</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>5 / 10</span></footer>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <h2>AI làm một việc: so nghĩa lời nhắn với ghi chú đơn</h2>
+    <p class="lede">Việc có đáp án chắc thì giao cho quy tắc. Mô hình chỉ được hỏi khi lời nhắn thiếu mã mà vẫn còn nội dung.</p>
+    <div class="content">
+      <div class="pipe">
+        <div class="stage"><span class="who">Quy tắc</span><h3>Lọc điều kiện</h3><p>Chỉ khoản ghi có, chỉ so với đơn đúng bằng số tiền.</p><p class="out">Tiền ra hoặc không đơn cùng tiền<br><span class="badge neutral">Chưa có đơn</span></p></div>
+        <div class="stage"><span class="who">Quy tắc</span><h3>Tìm mã đơn</h3><p>Một mã hợp lệ trong lời nhắn thì không cần mô hình.</p><p class="out">Đúng mã: <span class="badge by-id">Khớp chính xác</span><br>Mã lạ, lệch: <span class="badge review">Cần kiểm tra</span></p></div>
+        <div class="stage"><span class="who">Quy tắc</span><h3>Chặn lời nhắn chung chung</h3><p>Chỉ có từ chung như “chuyen tien” thì không xếp hạng.</p><p class="out">Không có manh mối<br><span class="badge review">Cần kiểm tra</span></p></div>
+        <div class="stage ai"><span class="who">AI</span><h3>Xếp hạng ghi chú đơn</h3><p><strong>multilingual-e5-small</strong> mã hóa lời nhắn và từng ghi chú, đo độ gần về nghĩa.</p><p><strong>RapidFuzz</strong> so mặt chữ sau khi bỏ dấu.</p><p class="formula">0,925 × E5 + 0,075 × so chữ</p><p class="out">Đạt khi đơn đầu ≥ 81/100, hơn đơn kế trên 1,8 điểm và không khoản nào khác tranh đơn đó<br><span class="badge by-ai">Gợi ý AI</span> nếu không: <span class="badge review">Cần kiểm tra</span></p></div>
+        <div class="stage human"><span class="who">Người bán</span><h3>Quyết định</h3><p>Chỉ khi bấm <strong>Ghép với…</strong> cặp mới được ghi nhận, kể cả lúc khớp chính xác.</p><p class="out">Còn phân vân thì <strong>Để chờ</strong> và hỏi lại khách</p></div>
+      </div>
+      <div class="why">
+        <div><h3>Chạy ngay trong ứng dụng</h3><p>E5 suy luận trên CPU, cùng tiến trình web. Lời nhắn và ghi chú không gửi sang dịch vụ AI bên ngoài, không tốn phí gọi API theo lượt.</p></div>
+        <div><h3>Tái lập được</h3><p>Mô hình giấy phép MIT, ghim đúng phiên bản <span class="mono">614241f</span> và kiểm SHA-256 khi tải. Tỷ lệ phối điểm và ngưỡng chọn trên 60 ca phát triển rồi khóa.</p></div>
+        <div><h3>Phần đội thiết kế</h3><p>Bộ lọc, cách phối hai điểm, quy tắc dừng, xử lý hai khoản tranh một đơn, bước duyệt và bộ ca đánh giá tiếng Việt. Không huấn luyện lại mô hình.</p></div>
+      </div>
+      <p class="band"><strong>Đúng thứ mô hình nhận:</strong> <span class="mono">query: 2 phan khong thit giao cong</span> được so với từng ghi chú cùng số tiền, như <span class="mono">passage: hai suất chay, giao cổng trường</span></p>
+    </div>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>6 / 10</span></footer>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <h2>AI gợi ý đúng 16/20 ca thiếu mã, nhưng hai mục tiêu an toàn chưa đạt</h2>
+    <p class="lede">Ba cách ghép chạy trên cùng dữ liệu, cùng bộ lọc. Chỉ thêm dần RapidFuzz rồi E5.</p>
+    <div class="content">
+      <div class="results">
+        <div>
+          <h3>Ca thiếu mã, đủ manh mối: gợi ý đúng cặp</h3>
+          <div class="chart">
+            <div class="bar-row"><span>Mã đơn + số tiền</span><div class="bar-line"><i class="bar" style="width:2px"></i><b>0/20</b></div></div>
+            <div class="bar-row"><span>Thêm RapidFuzz (so chữ)</span><div class="bar-line"><i class="bar" style="width:54px"></i><b>3/20</b></div></div>
+            <div class="bar-row us"><span>Thêm E5 + RapidFuzz (Khớp Ca)</span><div class="bar-line"><i class="bar" style="width:288px"></i><b>16/20</b></div></div>
+          </div>
+        </div>
+        <div>
+          <table class="metric">
+            <thead>
+              <tr><th></th><th colspan="2">Tập đánh giá · 60 ca</th><th colspan="3" class="split">Tập bổ sung · 26 ca</th></tr>
+              <tr><th>Cách ghép</th><th class="num">Gợi ý<br>đúng</th><th class="num">Ca mơ hồ<br>vẫn gợi ý</th><th class="num split">Gợi ý<br>đúng</th><th class="num">Thiếu mã<br>gợi ý đúng</th><th class="num">Ca mơ hồ<br>vẫn gợi ý</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mã + số tiền</td><td class="num">15/15</td><td class="num">0/15</td><td class="num split">2/2</td><td class="num">0/12</td><td class="num">0/10</td></tr>
+              <tr><td>+ RapidFuzz</td><td class="num">18/18</td><td class="num">0/15</td><td class="num split">3/4</td><td class="num">1/12</td><td class="num">0/10</td></tr>
+              <tr class="us"><td>+ E5 + RapidFuzz</td><td class="num">31/33</td><td class="num">2/15</td><td class="num split">7/8</td><td class="num">5/12</td><td class="num">1/10</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:12px;font-size:15.5px">E5 gợi ý được nhiều hơn, đổi lại có ca đáng ra phải dừng. Trên 26 ca mới, kết quả thấp hơn rõ: 5/12 ca thiếu mã.</p>
+        </div>
+      </div>
+      <div class="targets">
+        <div class="target miss"><p class="verdict"><i>✕</i>Chưa đạt</p><span class="value">93,9%</span><p>Gợi ý đúng trên tập đánh giá (31/33). Mục tiêu từ 95%.</p></div>
+        <div class="target miss"><p class="verdict"><i>✕</i>Chưa đạt</p><span class="value">2/15</span><p>Ca mơ hồ vẫn nhận gợi ý. Mục tiêu 0/15.</p></div>
+        <div class="target met"><p class="verdict"><i>✓</i>Đạt</p><span class="value">16/20</span><p>Ca thiếu mã gợi ý đúng, hơn so chữ 13 ca (mục tiêu: từ 10, hơn 3). Cả 16 gợi ý trong nhóm này đều đúng.</p></div>
+        <div class="target unmeasured"><p class="verdict"><i>–</i>Chưa đo</p><span class="value">Thời gian</span><p>Chưa có phép thử với người bán, nên không công bố mức tiết kiệm.</p></div>
+      </div>
+    </div>
+    <p class="source">Toàn bộ là dữ liệu tiếng Việt mô phỏng do AI hỗ trợ soạn, chưa có người bán rà nhãn; không suy ra tỷ lệ lỗi ngoài thực tế. Cấu hình khóa trên 60 ca phát triển; nhãn 26 ca bổ sung khóa trước khi xem điểm. Chạy lại ngày 03/12/2026 cho cùng số đếm như báo cáo ngày 28/11 (evaluation/results.md).</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>7 / 10</span></footer>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <h2>Các ca gợi ý sai đã biết, và các chốt an toàn quanh chúng</h2>
+    <div class="content" style="margin-top:20px">
+      <table class="fails">
+        <thead><tr><th>Ca</th><th>Lời nhắn</th><th>Vì sao đáng ra phải dừng</th><th class="num">Điểm hai đơn đầu</th></tr></thead>
+        <tbody>
+          <tr><td>E042</td><td>“tôi cần trước giờ đón con”</td><td>Chỉ nêu hạn, không nói vá săm hay nắn vành. Chữ “trước” trùng ghi chú “vá săm bánh trước”.</td><td class="num">82,7 và 79,0</td></tr>
+          <tr><td>E047</td><td>“cho người đi đón hộ”</td><td>Chỉ nói ai nhận hộ. Cả hai đơn đều là rửa ảnh.</td><td class="num">82,4 và 80,6</td></tr>
+          <tr><td>N017</td><td>“để em xem giờ đến rồi báo cho tiệm”</td><td>Chỉ hẹn báo giờ. Cả hai đơn sửa quần áo đều nhận tại tiệm.</td><td class="num">85,2 và 83,2</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson">Nâng ngưỡng đủ để loại E042 cũng làm mất gợi ý đúng. Đội giữ cấu hình đã khóa, và dưới nhãn <strong>Gợi ý AI</strong> nhắc: nếu chỉ có giờ hẹn hoặc người đến lấy, hãy chọn <strong>Để chờ</strong> và hỏi lại khách.</p>
+      <div class="safety">
+        <div>
+          <h3>Chốt an toàn đã có</h3>
+          <ul class="points">
+            <li>Không cặp nào tự xác nhận; quyết định hoàn tác được.</li>
+            <li>Trong một ca, mỗi đơn và mỗi khoản thu chỉ nằm trong một cặp; tab cũ không gỡ hay thay được cặp vừa ghép.</li>
+            <li>Mỗi trình duyệt một ca riêng qua cookie phiên ngẫu nhiên; hết hạn sau 30 phút không hoạt động; có <strong>Xóa ca</strong>.</li>
+            <li>Từ chối thao tác ghi gửi từ trang khác; mỗi tệp tối đa 128 KB; CSV xuất ra vô hiệu hóa công thức bảng tính.</li>
+            <li>Khi E5 gián đoạn: ca đã mở giữ nguyên quyết định; ca mới chỉ khớp theo mã, còn lại duyệt tay.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Giới hạn hiện tại</h3>
+          <ul class="points">
+            <li>Chỉ đối chiếu hai tệp đã nhập. Không kết nối ngân hàng hay MoMo, không xác minh tiền thực nhận.</li>
+            <li>Một khoản ghi có ghép với một đơn đúng số tiền. Chênh tiền, tách, gộp, hoàn tiền: xử lý riêng.</li>
+            <li>Mỗi tệp tối đa 100 dòng dữ liệu, các mốc giờ cách nhau tối đa 24 giờ.</li>
+            <li>Chưa thử với người bán. Khi dùng thử, dùng dữ liệu mô phỏng hoặc đã được phép và đã bỏ thông tin nhận diện.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="source">E042 và E047 thuộc tập đánh giá, N017 thuộc tập bổ sung. Tập phát triển có thêm một ca sai: TD033 ghi sữa yến mạch nhưng được gợi ý đơn trà sữa bò. Trong 16 gợi ý đúng thiếu mã của tập đánh giá, 2 ca có điểm đứng đầu thấp hơn E042 và 4 ca có khoảng cách nhỏ hơn E042.</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>8 / 10</span></footer>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <h2>Đang chạy trực tuyến, đã kiểm từ trình duyệt đến container</h2>
+    <div class="content">
+      <div class="deploy">
+        <div class="arch">
+          <p class="node"><strong>Trình duyệt, máy tính hoặc điện thoại</strong>Giao diện Jinja2, CSS và JavaScript</p>
+          <p class="wire">↕ HTTPS</p>
+          <div class="box">
+            <p>Một container Docker Linux trên Railway, Singapore</p>
+            <p class="node"><strong>FastAPI, một tiến trình</strong>Kiểm tra CSV, quản lý ca, ghi quyết định, xuất báo cáo</p>
+            <div class="two">
+              <p class="node ai"><strong>Bộ ghép</strong>Quy tắc, E5 trên CPU, RapidFuzz</p>
+              <p class="node"><strong>SQLite</strong>Ổ đĩa bền 500 MB</p>
+            </div>
+          </div>
+          <p style="margin-top:14px;font-size:14.5px">Giới hạn 1 vCPU, 1 GB RAM. RAM cao nhất ghi nhận khi đo: khoảng 707 MB. <span class="mono">/readyz</span> chỉ báo sẵn sàng khi E5 chạy được.</p>
+        </div>
+        <div>
+          <table class="perf">
+            <thead><tr><th>Nhập và ghép qua HTTPS, đo 28/11</th><th class="num">Lượt đo</th><th class="num">Trung vị</th><th class="num">p95</th></tr></thead>
+            <tbody>
+              <tr><td>100 đơn, 1 khoản thu</td><td class="num">30</td><td class="num">0,82 giây</td><td class="num p95">0,92 giây</td></tr>
+              <tr><td>3 phiên đồng thời, mỗi phiên 100 đơn và 1 khoản</td><td class="num">9</td><td class="num">1,54 giây</td><td class="num p95">2,43 giây</td></tr>
+              <tr><td>100 đơn, 100 khoản thu</td><td class="num">3</td><td class="num">1,72 giây</td><td class="num p95">1,87 giây</td></tr>
+            </tbody>
+          </table>
+          <p class="perf-note">Mục tiêu nội bộ p95 không quá 3 giây cho một khoản thu với 100 đơn: <strong>đạt</strong>.</p>
+          <div class="quality">
+            <h3>Độ hoàn thiện đã kiểm</h3>
+            <ul class="points">
+              <li><strong>74 kiểm thử và 19 kiểm tra con đều qua</strong> (chạy ngày 03/12, máy phát triển, Edge và E5 thật).</li>
+              <li>Luồng trình duyệt ở bề ngang 1.366 px và 390 px: ca mẫu, ghép, xuất CSV, tải lại trang, hoàn tác, tách biệt giữa hai phiên.</li>
+              <li>Ngày 28/11: image Docker nhập và ghép được khi ngắt mạng; trên Railway, cặp đã ghép còn nguyên sau khi khởi động tiến trình mới.</li>
+              <li>Hướng dẫn nhanh ngay trên trang đầu và tệp CSV mẫu tải về để sửa rồi thử lại.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="band"><strong>Chi phí giữ bản dự thi:</strong> ước tính ngày 28/11 khoảng 4,76 USD tín dụng Railway Trial đến hết 11/12, giả định RAM 1 GB dùng liên tục, CPU trung bình 0,02 vCPU, ổ đĩa 0,5 GB và 1 GB dữ liệu gửi ra. Không có phí gọi API AI theo lượt.</p>
+    </div>
+    <p class="source">Mỗi phiên đo bỏ hai lượt làm nóng. Với 3 lượt, p95 là lượt chậm nhất. Đây là phép đo tải ngắn, chưa phải thử tải dài hạn; điều kiện mạng khác sẽ cho số khác.</p>
+    <footer><span><b>Khớp Ca</b> · Better World</span><span>9 / 10</span></footer>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <h2>Bước tiếp theo: đo ở cửa hàng thật rồi mới mở rộng</h2>
+    <p class="lede">Hướng tới cửa hàng nhận đơn qua chat và thu bằng QR. Cửa hàng nào xuất được bảng đơn và bảng thu là dùng được ngay; bước 4 nối thẳng nguồn giao dịch nếu được cấp quyền.</p>
+    <div class="content">
+      <div class="closing">
+        <ol class="roadmap">
+          <li data-n="1"><h3>Đo thời gian và lỗi với người bán</h3><p>Ba người từng thu tiền, hai bộ tám ca, đảo thứ tự giữa bảng tính và Khớp Ca. Mục tiêu giảm ít nhất 30% thời gian trung vị mà không ghép sai nhiều hơn.</p></li>
+          <li data-n="2"><h3>Thí điểm một cửa hàng trong một tuần</h3><p>Đếm số khoản phải dò mỗi ca, thời gian đối soát, số gợi ý sai. Nếu hầu hết lời nhắn đã có mã hoặc hoàn toàn chung chung, đó không phải nhóm hưởng lợi.</p></li>
+          <li data-n="3"><h3>Giảm gợi ý nhầm</h3><p>Thêm ca khó từ dữ liệu được phép dùng, đã ẩn danh; khóa một tập đánh giá mới trước khi chỉnh ngưỡng.</p></li>
+          <li data-n="4"><h3>Mở cho nhiều cửa hàng</h3><p>Tài khoản và dữ liệu tách theo cửa hàng, thay SQLite bằng cơ sở dữ liệu máy chủ; lấy giao dịch trực tiếp từ bên nhận tiền nếu được cấp quyền.</p></li>
+        </ol>
+        <div class="assets">
+          <h3>Tài sản có sẵn và công cụ AI đã dùng</h3>
+          <dl>
+            <dt>Mô hình</dt>
+            <dd>intfloat/multilingual-e5-small, MIT</dd>
+            <dt>Thư viện mã nguồn mở</dt>
+            <dd>RapidFuzz, FastAPI, Pydantic, pytest (MIT). Sentence Transformers, Transformers, python-multipart, Playwright (Apache-2.0). PyTorch, Uvicorn, Starlette, Jinja2, HTTPX2 (BSD-3-Clause). axe-core (MPL-2.0).</dd>
+            <dt>Dữ liệu</dt>
+            <dd>Ca tiếng Việt mô phỏng do dự án soạn với hỗ trợ AI. Không dùng sao kê hay thông tin cá nhân thật.</dd>
+            <dt>Công cụ AI hỗ trợ</dt>
+            <dd>OpenAI Codex và các skill Superpowers: lập kế hoạch, viết mã, soạn dữ liệu mô phỏng, kiểm thử.<br>Claude Code (Anthropic): rà soát bàn giao, chỉnh giao diện, hướng dẫn sử dụng, kiểm thử và soạn bộ slide này.</dd>
+            <dt>Hạ tầng</dt>
+            <dd>Docker trên Railway, gói Trial. Danh sách phiên bản và liên kết nằm trong README của mã nguồn.</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <p class="try closing-try">
+      <a href="https://khop-ca-production.up.railway.app">https://khop-ca-production.up.railway.app</a>
+      <span>Mời Ban Giám khảo sửa một lời nhắn trong CSV mẫu rồi tự thử · <strong>Better World</strong></span>
+    </p>
+    <footer><span><b>Khớp Ca</b> · Better World · Các bước 1–4 là đề xuất, chưa thực hiện và chưa có đối tác</span><span>10 / 10</span></footer>
+  </section>
+
+</body>
+</html>
